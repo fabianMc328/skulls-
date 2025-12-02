@@ -1,23 +1,42 @@
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class PuntosVecinos implements Regla {
     @Override
     public int calcular(List<Carta> mesa) {
-        int total = 0;
-        for (int i = 0; i < mesa.size(); i++) {
-            for (int j = i + 1; j < mesa.size(); j++) {
-                Carta c1 = mesa.get(i);
-                Carta c2 = mesa.get(j);
-                
-                if (Mapa.sonVecinas(c1.id, c2.id)) {
-                    boolean hayT = c1.tiene(Figura.TRUHAN) || c2.tiene(Figura.TRUHAN);
-                    boolean hayS = c1.tiene(Figura.SACERDOTE) || c2.tiene(Figura.SACERDOTE);
-                    
-                    if (hayT && hayS) total += 2;
+        int puntos = 0;
+
+   
+        List<Lado> todosLosLados = mesa.stream()
+            .flatMap(c -> Arrays.asList(c.arriba, c.abajo).stream())
+            .collect(Collectors.toList());
+
+      
+        List<Lado> truhanes = todosLosLados.stream()
+            .filter(l -> l.figura == Figura.TRUHAN)
+            .collect(Collectors.toList());
+
+      
+        for (Lado truhan : truhanes) {
+            boolean perdonado = false;
+
+          
+            for (Lado posibleSacerdote : todosLosLados) {
+                if (posibleSacerdote.figura == Figura.SACERDOTE) {
+                    if (Mapa.hayContacto(truhan, posibleSacerdote)) {
+                        perdonado = true;
+                        break; 
+                    }
                 }
             }
+
+            if (perdonado) {
+                puntos += 2;
+            }
         }
-        return total;
+
+        return puntos;
     }
 
     @Override 
