@@ -10,22 +10,29 @@ class Carta {
 
 
 // Representa quién toca a quién en la pirámide de tu dibujo
+// ESTE MAPA CONECTA TODO: LADOS, ARRIBA Y ABAJO
 List<int> obtenerVecinos(int id) {
   const mapa = {
-
-    0: [2, 3],       
-    1: [3, 4],
+    // FILA 1 (Arriba)
+    // El 0 toca a su vecino derecho (1) y a los de abajo (2, 3)
+    0: [1, 2, 3],       
+    // El 1 toca a su vecino izquierdo (0) y a los de abajo (3, 4)
+    1: [0, 3, 4],
     
-    
-    2: [0, 5, 6],    
-    3: [0, 1, 6, 7], 
-    4: [1, 7, 8],
+    // FILA 2 (Medio)
+    // El 2 toca a los de arriba (0), vecino der (3) y abajo (5, 6)
+    2: [0, 3, 5, 6],    
+    // El 3 es el centro: toca a TODOS sus rodeantes
+    3: [0, 1, 2, 4, 6, 7], 
+    // El 4 toca arriba (1), vecino izq (3) y abajo (7, 8)
+    4: [1, 3, 7, 8],
 
-
-    5: [2],
-    6: [2, 3],
-    7: [3, 4],
-    8: [4]
+    // FILA 3 (Abajo)
+    // Solo tocan a los de arriba y a sus lados
+    5: [2, 6],       // Toca al 6 (der)
+    6: [2, 3, 5, 7], // Toca al 5 (izq) y 7 (der)
+    7: [3, 4, 6, 8], // Toca al 6 (izq) y 8 (der)
+    8: [4, 7]        // Toca al 7 (izq)
   };
   return mapa[id] ?? [];
 }
@@ -133,11 +140,39 @@ test('Caso de la Foto: V=10', () {
     // Carta 0 (Arriba Izq): Tiene el Verdugo abajo
     mesa[0].abajo = "V"; 
     mesa[1].abajo = "T";
-mesa[3].arriba = "v";
+
     // Carta 2 (Abajo del Verdugo): Tiene Truhan Arriba y Truhan Abajo
     mesa[2].arriba = "T";
     mesa[2].abajo  = "T";
+mesa[4].arriba = "T";
+    // Carta 6 (Abajo de la carta 2): Tiene Truhan Arriba
+    mesa[6].arriba = "T";
+    
+    imprimirPiramide(mesa); 
 
+    // 3. Ejecutar lógica
+    int resultado = calcularPuntosVerdugo(mesa, 0);
+    print("PUNTOS OBTENIDOS: $resultado");
+
+    // 4. Validar que de 3 (Como en tu dibujo)
+    expect(resultado, equals(5));
+  });
+
+test('Caso de la Foto: V=10', () {
+    // 1. Crear mesa vacía de 9 cartas
+    List<Carta> mesa = List.generate(9, (i) => Carta(i, " ", " "));
+
+
+    
+    // Carta 0 (Arriba Izq): Tiene el Verdugo abajo
+    mesa[0].abajo = "V"; 
+    mesa[1].abajo = "T";
+
+    // Carta 2 (Abajo del Verdugo): Tiene Truhan Arriba y Truhan Abajo
+    mesa[2].arriba = "T";
+    mesa[2].abajo  = "T";
+    mesa[3].arriba = "V";
+mesa[4].arriba = "T";
     // Carta 6 (Abajo de la carta 2): Tiene Truhan Arriba
     mesa[6].arriba = "T";
     
@@ -150,6 +185,5 @@ mesa[3].arriba = "v";
     // 4. Validar que de 3 (Como en tu dibujo)
     expect(resultado, equals(10));
   });
-
 
 }
