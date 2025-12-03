@@ -1,0 +1,7 @@
+name: skulls_pruebas
+description: Pruebas logicas del juego
+environment:
+  sdk: ^3.0.0
+
+dev_dependencies:
+  test: ^1.24.0
